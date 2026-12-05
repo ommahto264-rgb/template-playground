@@ -258,6 +258,22 @@ describe('ModelDataView', () => {
     expect(rail.getByText(checks.dataValid).closest('li')).toHaveClass('nd-check-done');
   });
 
+  it('flags unexpected JSON properties containing grammar.tem.md as data errors', () => {
+    useAppStore.setState({
+      error: 'pe: Unexpected properties for type org.accordproject.consulting@1.0.0.ConsultingAgreement: grammar.tem.md',
+    });
+
+    render(<ModelDataView />);
+
+    const rail = within(screen.getByRole('complementary'));
+    const checks = MODEL_DATA.help.checks;
+
+    expect(rail.getByText(checks.modelParses).closest('li')).toHaveClass('nd-check-done');
+    expect(rail.getByText(checks.dataValid).closest('li')).toHaveClass('nd-check-error');
+    expect(rail.getByText(HELP_RAIL.count(1, 2))).toBeInTheDocument();
+    expect(pane(MODEL_DATA.data.paneLabel).getByText(MODEL_DATA.error)).toBeInTheDocument();
+  });
+
   it('the help rail can be closed and brought back with the "? Help" chip', () => {
     render(<ModelDataView />);
     fireEvent.click(screen.getByRole('button', { name: HELP_RAIL.close }));
